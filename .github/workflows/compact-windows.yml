@@ -192,6 +192,16 @@ jobs:
         with:
           version: ${{ env.LLVM_VERSION }}
 
+      # Runner images no longer ship unzip; subosito/flutter-action's setup.sh needs it.
+      - name: Ensure unzip is available
+        shell: pwsh
+        run: |
+          if (-not (Get-Command unzip -ErrorAction SilentlyContinue)) {
+            choco install unzip -y --no-progress
+            Add-Content -Path $env:GITHUB_PATH -Value 'C:\ProgramData\chocolatey\bin'
+          }
+          (Get-Command unzip -ErrorAction SilentlyContinue).Source
+
       - name: Install flutter
         uses: subosito/flutter-action@2783a3f08e1baf891508463f8c6653c258246225 # v2.12.0
         with:
